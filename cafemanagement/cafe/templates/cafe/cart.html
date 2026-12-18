@@ -1,0 +1,43 @@
+{% extends 'cafe/base.html' %}
+{% block title %}Cart - The Yapping Cup{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Checkout</p><h1>Current order</h1></div></header>
+<div class="grid-2 cart-layout">
+    <section class="panel">
+        <div class="panel-heading"><h2>Items</h2><a href="{% url 'cafe:menu' %}">+ Add items</a></div>
+        {% for row in rows %}
+        <div class="cart-row">
+            <div class="cart-emoji">{{ row.item.emoji }}</div>
+            <div class="cart-name"><strong>{{ row.item.name }}</strong><span>₹{{ row.item.price|floatformat:2 }} each</span></div>
+            <form method="post" action="{% url 'cafe:update_cart' row.item.id %}" class="quantity">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ row.quantity }}" min="0" max="{{ row.item.stock }}">
+                <button type="submit">Update</button>
+            </form>
+            <strong>₹{{ row.subtotal|floatformat:2 }}</strong>
+            <form method="post" action="{% url 'cafe:remove_from_cart' row.item.id %}">
+                {% csrf_token %}<button class="icon-button" type="submit" title="Remove">×</button>
+            </form>
+        </div>
+        {% empty %}
+        <p class="empty">Your cart is empty.</p>
+        {% endfor %}
+    </section>
+    <aside class="panel checkout">
+        <h2>Order details</h2>
+        <form method="post" action="{% url 'cafe:checkout' %}">
+            {% csrf_token %}
+            <label>Customer name<input name="customer_name" required placeholder="Guest name"></label>
+            <label>Table
+                <select name="table"><option value="">Takeaway</option>{% for table in tables %}<option value="{{ table.id }}">Table {{ table.number }} ({{ table.seats }} seats)</option>{% endfor %}</select>
+            </label>
+            <label>Payment method
+                <select name="payment_method"><option value="cash">Cash</option><option value="card">Card</option><option value="upi">UPI</option></select>
+            </label>
+            <label>Notes<textarea name="notes" rows="3" placeholder="Special instructions"></textarea></label>
+            <div class="total"><span>Total</span><strong>₹{{ total|floatformat:2 }}</strong></div>
+            <button class="button primary full" type="submit" {% if not rows %}disabled{% endif %}>Place order</button>
+        </form>
+    </aside>
+</div>
+{% endblock %}

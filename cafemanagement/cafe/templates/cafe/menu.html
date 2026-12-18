@@ -1,0 +1,39 @@
+{% extends 'cafe/base.html' %}
+{% block title %}Menu - The Yapping Cup{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><p class="eyebrow">Point of sale</p><h1>Menu</h1></div>
+    <a class="button primary" href="{% url 'cafe:cart' %}">🛒 Cart</a>
+</header>
+<form class="filters" method="get">
+    <input type="search" name="q" value="{{ search }}" placeholder="Search menu items…">
+    <select name="category" onchange="this.form.submit()">
+        <option value="">All categories</option>
+        {% for category in categories %}
+        <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+        {% endfor %}
+    </select>
+    <button class="button secondary" type="submit">Search</button>
+</form>
+<section class="menu-grid">
+    {% for item in items %}
+    <article class="menu-card">
+        <div class="food-icon">{{ item.emoji }}</div>
+        <div class="menu-card-body">
+            <span class="category">{{ item.category.name }}</span>
+            <h3>{{ item.name }}</h3>
+            <p>{{ item.description|default:"Freshly prepared to order." }}</p>
+            <div class="menu-card-footer">
+                <strong>₹{{ item.price|floatformat:2 }}</strong>
+                <form method="post" action="{% url 'cafe:add_to_cart' item.id %}">
+                    {% csrf_token %}<button class="add-button" type="submit" {% if item.stock < 1 %}disabled{% endif %}>＋</button>
+                </form>
+            </div>
+            <small>{{ item.stock }} in stock</small>
+        </div>
+    </article>
+    {% empty %}
+    <p class="empty-wide">No menu items match your search.</p>
+    {% endfor %}
+</section>
+{% endblock %}

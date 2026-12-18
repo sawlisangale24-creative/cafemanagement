@@ -1,0 +1,26 @@
+{% extends 'cafe/base.html' %}
+{% block title %}Orders - The Yapping Cup{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">Operations</p><h1>Orders</h1></div></header>
+<form class="filters" method="get">
+    <select name="status" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for value,label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+</form>
+<section class="order-grid">
+    {% for order in orders %}
+    <article class="order-card">
+        <div class="order-card-head"><strong>#{{ order.id }}</strong><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></div>
+        <h3>{{ order.customer_name }}</h3>
+        <p>{% if order.table %}Table {{ order.table.number }}{% else %}Takeaway{% endif %} · {{ order.created_at|date:"M d, H:i" }}</p>
+        <div class="order-items">{% for item in order.items.all %}<span>{{ item.quantity }} × {{ item.menu_item.name }}</span>{% endfor %}</div>
+        <div class="order-card-foot"><strong>₹{{ order.total|floatformat:2 }}</strong><a href="{% url 'cafe:order_detail' order.id %}">Open →</a></div>
+    </article>
+    {% empty %}
+    <p class="empty-wide">No orders found.</p>
+    {% endfor %}
+</section>
+{% endblock %}

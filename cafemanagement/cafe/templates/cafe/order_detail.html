@@ -1,0 +1,33 @@
+{% extends 'cafe/base.html' %}
+{% block title %}Order #{{ order.id }} - The Yapping Cup{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><p class="eyebrow">Order #{{ order.id }}</p><h1>{{ order.customer_name }}</h1></div>
+    <span class="badge {{ order.status }} large">{{ order.get_status_display }}</span>
+</header>
+<div class="grid-2">
+    <section class="panel">
+        <div class="panel-heading"><h2>Order items</h2></div>
+        {% for item in order.items.all %}
+        <div class="cart-row"><div class="cart-emoji">{{ item.menu_item.emoji }}</div><div class="cart-name"><strong>{{ item.menu_item.name }}</strong><span>{{ item.quantity }} × ₹{{ item.unit_price|floatformat:2 }}</span></div><strong>₹{{ item.subtotal|floatformat:2 }}</strong></div>
+        {% endfor %}
+        <div class="total detail-total"><span>Total</span><strong>₹{{ order.total|floatformat:2 }}</strong></div>
+    </section>
+    <aside class="panel checkout">
+        <h2>Order information</h2>
+        <dl class="order-meta">
+            <div><dt>Table</dt><dd>{% if order.table %}Table {{ order.table.number }}{% else %}Takeaway{% endif %}</dd></div>
+            <div><dt>Payment</dt><dd>{{ order.get_payment_method_display }}</dd></div>
+            <div><dt>Placed</dt><dd>{{ order.created_at|date:"M d, Y · H:i" }}</dd></div>
+            {% if order.notes %}<div><dt>Notes</dt><dd>{{ order.notes }}</dd></div>{% endif %}
+        </dl>
+        <form method="post" action="{% url 'cafe:update_order_status' order.id %}">
+            {% csrf_token %}
+            <label>Update status
+                <select name="status">{% for value,label in status_choices %}<option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </label>
+            <button class="button primary full" type="submit">Save status</button>
+        </form>
+    </aside>
+</div>
+{% endblock %}

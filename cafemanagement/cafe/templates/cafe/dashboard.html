@@ -1,0 +1,47 @@
+{% extends 'cafe/base.html' %}
+{% block title %}Dashboard - The Yapping Cup{% endblock %}
+{% block content %}
+<header class="page-header">
+    <div><p class="eyebrow">Overview</p><h1>Good day, Yapping Cup Team</h1></div>
+    <a class="button primary" href="{% url 'cafe:menu' %}">＋ New order</a>
+</header>
+<section class="stats">
+    <article><span class="stat-icon green">₹</span><div><p>Today's revenue</p><strong>₹{{ revenue|floatformat:2 }}</strong></div></article>
+    <article><span class="stat-icon orange">▤</span><div><p>Active orders</p><strong>{{ active_orders }}</strong></div></article>
+    <article><span class="stat-icon blue">◷</span><div><p>Orders today</p><strong>{{ today_order_count }}</strong></div></article>
+    <article><span class="stat-icon purple">☕</span><div><p>Available items</p><strong>{{ menu_count }}</strong></div></article>
+</section>
+<section class="grid-2">
+    <article class="panel">
+        <div class="panel-heading"><h2>Recent orders</h2><a href="{% url 'cafe:orders' %}">View all →</a></div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Order</th><th>Customer</th><th>Table</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td><a href="{% url 'cafe:order_detail' order.id %}">#{{ order.id }}</a></td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{% if order.table %}{{ order.table.number }}{% else %}Takeaway{% endif %}</td>
+                    <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td>₹{{ order.total|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="empty">No orders yet</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+    <article class="panel">
+        <div class="panel-heading"><h2>Sales overview</h2><span>Latest 7 days</span></div>
+        <div class="sales-list">
+            {% for day in sales %}
+            <div><span>{{ day.day|date:"M d" }}</span><strong>₹{{ day.total|floatformat:0 }}</strong></div>
+            {% empty %}
+            <p class="empty">Sales will appear here after an order.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

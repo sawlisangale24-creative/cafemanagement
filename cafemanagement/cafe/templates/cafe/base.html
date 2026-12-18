@@ -1,0 +1,36 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}The Yapping Cup{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'cafe/css/style.css' %}">
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'cafe:dashboard' %}">
+            <span class="brand-mark">C</span>
+            <span><strong>The Yapping</strong><small>Cup</small></span>
+        </a>
+        <nav>
+            <a href="{% url 'cafe:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <span>⌂</span> Dashboard
+            </a>
+            <a href="{% url 'cafe:menu' %}" class="{% if request.resolver_match.url_name == 'menu' %}active{% endif %}">
+                <span>☕</span> Menu
+            </a>
+            <a href="{% url 'cafe:orders' %}" class="{% if request.resolver_match.url_name == 'orders' or request.resolver_match.url_name == 'order_detail' %}active{% endif %}">
+                <span>▤</span> Orders
+            </a>
+            <a href="{% url 'cafe:cart' %}" class="{% if request.resolver_match.url_name == 'cart' or request.resolver_match.url_name == 'checkout' %}active{% endif %}">
+                <span>🛒</span> Cart
+            </a>
+        </nav>
+        <a class="admin-link" href="/admin/">⚙ Administration</a>
+    </aside>
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
